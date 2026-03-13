@@ -1,0 +1,57 @@
+{
+  "name": "ai-usage-tracker-rewrite",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.30.3+sha512.c961d1e0a2d8e354ecaa5166b822516668b7f44cb5bd95122d590dd81922f606f5473b6d23ec4a5be05e7fcd18e8488d47d978bbe981872f1145d06e9a740017",
+  "description": "Modern TypeScript rewrite of AI Consumption Tracker with monitor API, web UI, Electron desktop shell, and CLI.",
+  "main": "dist/desktop/main.cjs",
+  "bin": {
+    "act": "dist/cli/index.cjs"
+  },
+  "scripts": {
+    "dev": "concurrently \"pnpm dev:agent\" \"pnpm dev:web\"",
+    "dev:agent": "tsx src/agent/index.ts",
+    "dev:web": "vite",
+    "build": "pnpm build:node && pnpm build:web",
+    "build:node": "tsup",
+    "build:web": "vite build",
+    "start:agent": "node dist/agent/index.cjs",
+    "start:desktop": "electron dist/desktop/main.cjs",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.0.1",
+    "@fastify/static": "^8.2.0",
+    "@fontsource/fraunces": "^5.2.5",
+    "@fontsource/ibm-plex-mono": "^5.2.7",
+    "@fontsource/ibm-plex-sans": "^5.2.7",
+    "commander": "^14.0.1",
+    "date-fns": "^4.1.0",
+    "env-paths": "^3.0.0",
+    "fastify": "^5.2.1",
+    "lucide-react": "^0.511.0",
+    "node-notifier": "^10.0.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.6.0",
+    "recharts": "^2.15.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.1",
+    "@types/node-notifier": "^8.0.5",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "concurrently": "^9.1.2",
+    "electron": "^35.1.4",
+    "jsdom": "^26.1.0",
+    "tsup": "^8.5.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.2.2",
+    "vitest": "^3.1.1"
+  }
+}
