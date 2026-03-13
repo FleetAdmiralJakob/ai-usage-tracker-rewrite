@@ -1,0 +1,19 @@
+{
+  "name": "@act/desktop-electron",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/main.cjs",
+  "scripts": {
+    "build": "tsup",
+    "dev": "electron dist/main.cjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src --ext .ts",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@act/config": "workspace:*",
+    "@act/core": "workspace:*",
+    "electron": "^36.0.0"
+  }
+}

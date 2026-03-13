@@ -1,0 +1,23 @@
+{
+  "name": "@act/cli",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "act": "./dist/index.cjs"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsx src/index.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src --ext .ts",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@act/api-contract": "workspace:*",
+    "@act/config": "workspace:*",
+    "@act/core": "workspace:*",
+    "@trpc/client": "^11.0.0",
+    "commander": "^14.0.0"
+  }
+}

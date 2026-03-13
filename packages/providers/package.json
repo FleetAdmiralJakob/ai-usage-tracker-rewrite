@@ -1,0 +1,20 @@
+{
+  "name": "@act/providers",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@act/config": "workspace:*",
+    "@act/core": "workspace:*",
+    "date-fns": "^4.1.0",
+    "node-notifier": "^10.0.1"
+  },
+  "scripts": {
+    "lint": "eslint src --ext .ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

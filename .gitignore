@@ -3,5 +3,10 @@ dist
 .vite
 coverage
 *.log
+*.tsbuildinfo
 tmp
 .DS_Store
+.turbo
+.wrangler
+playwright-report
+test-results

@@ -1,0 +1,1722 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AI Usage Tracker Monitor API",
+    "version": "0.3.0",
+    "description": "Hybrid monitor contract. tRPC is the primary internal API, while REST endpoints remain available for CLI automation, debugging, export, and external tooling."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:5079"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Health"
+    },
+    {
+      "name": "Diagnostics"
+    },
+    {
+      "name": "Usage"
+    },
+    {
+      "name": "Config"
+    },
+    {
+      "name": "Preferences"
+    },
+    {
+      "name": "History"
+    },
+    {
+      "name": "Actions"
+    },
+    {
+      "name": "Metadata"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Monitor health probe",
+        "responses": {
+          "200": {
+            "description": "Health response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/diagnostics": {
+      "get": {
+        "tags": [
+          "Diagnostics"
+        ],
+        "summary": "Runtime diagnostics and monitor info",
+        "responses": {
+          "200": {
+            "description": "Diagnostics response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usage": {
+      "get": {
+        "tags": [
+          "Usage"
+        ],
+        "summary": "Latest usage snapshot for all providers",
+        "responses": {
+          "200": {
+            "description": "Latest usage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProviderUsage"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usage/{providerId}": {
+      "get": {
+        "tags": [
+          "Usage"
+        ],
+        "summary": "Latest usage snapshot for one provider",
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Provider usage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderUsage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Provider not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/refresh": {
+      "post": {
+        "tags": [
+          "Actions"
+        ],
+        "summary": "Refresh all providers",
+        "responses": {
+          "200": {
+            "description": "Refresh completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/test": {
+      "post": {
+        "tags": [
+          "Actions"
+        ],
+        "summary": "Send a test notification through the local notifier adapter",
+        "responses": {
+          "200": {
+            "description": "Notification request accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/config": {
+      "get": {
+        "tags": [
+          "Config"
+        ],
+        "summary": "List provider configs",
+        "responses": {
+          "200": {
+            "description": "Configured providers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProviderConfig"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Config"
+        ],
+        "summary": "Create or update a provider config",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProviderConfig"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Provider saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/config/{providerId}": {
+      "delete": {
+        "tags": [
+          "Config"
+        ],
+        "summary": "Remove a provider config",
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Provider removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/preferences": {
+      "get": {
+        "tags": [
+          "Preferences"
+        ],
+        "summary": "Get persisted app preferences",
+        "responses": {
+          "200": {
+            "description": "App preferences",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppPreferences"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Preferences"
+        ],
+        "summary": "Apply a partial app preference update",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "showAll": {
+                    "type": "boolean"
+                  },
+                  "windowWidth": {
+                    "type": "number"
+                  },
+                  "windowHeight": {
+                    "type": "number"
+                  },
+                  "windowLeft": {
+                    "type": "number"
+                  },
+                  "windowTop": {
+                    "type": "number"
+                  },
+                  "stayOpen": {
+                    "type": "boolean"
+                  },
+                  "alwaysOnTop": {
+                    "type": "boolean"
+                  },
+                  "compactMode": {
+                    "type": "boolean"
+                  },
+                  "colorThresholdYellow": {
+                    "type": "number"
+                  },
+                  "colorThresholdRed": {
+                    "type": "number"
+                  },
+                  "invertProgressBar": {
+                    "type": "boolean"
+                  },
+                  "fontFamily": {
+                    "type": "string"
+                  },
+                  "fontSize": {
+                    "type": "number"
+                  },
+                  "fontBold": {
+                    "type": "boolean"
+                  },
+                  "fontItalic": {
+                    "type": "boolean"
+                  },
+                  "autoRefreshInterval": {
+                    "type": "number"
+                  },
+                  "isPrivacyMode": {
+                    "type": "boolean"
+                  },
+                  "enableNotifications": {
+                    "type": "boolean"
+                  },
+                  "notificationThreshold": {
+                    "type": "number"
+                  },
+                  "notifyOnUsageThreshold": {
+                    "type": "boolean"
+                  },
+                  "notifyOnQuotaExceeded": {
+                    "type": "boolean"
+                  },
+                  "notifyOnProviderErrors": {
+                    "type": "boolean"
+                  },
+                  "enableQuietHours": {
+                    "type": "boolean"
+                  },
+                  "quietHoursStart": {
+                    "type": "string"
+                  },
+                  "quietHoursEnd": {
+                    "type": "string"
+                  },
+                  "startWithWindows": {
+                    "type": "boolean"
+                  },
+                  "theme": {
+                    "type": "string"
+                  },
+                  "showUsedPercentage": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated preferences",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppPreferences"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scan-keys": {
+      "post": {
+        "tags": [
+          "Actions"
+        ],
+        "summary": "Discover provider keys from env vars and well-known auth/config paths",
+        "responses": {
+          "200": {
+            "description": "Scan result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanKeysResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/history": {
+      "get": {
+        "tags": [
+          "History"
+        ],
+        "summary": "Fetch recent usage history",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000,
+              "default": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Usage history",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProviderUsage"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/history/{providerId}": {
+      "get": {
+        "tags": [
+          "History"
+        ],
+        "summary": "Fetch recent usage history for one provider",
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000,
+              "default": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Provider usage history",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProviderUsage"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/resets/{providerId}": {
+      "get": {
+        "tags": [
+          "History"
+        ],
+        "summary": "Fetch reset events for one provider",
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 300,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reset events",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ResetEvent"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/chart-data": {
+      "get": {
+        "tags": [
+          "History"
+        ],
+        "summary": "Fetch historical chart data with reset markers",
+        "parameters": [
+          {
+            "name": "hours",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8760,
+              "default": 24
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chart data response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChartDataResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/export": {
+      "get": {
+        "tags": [
+          "History"
+        ],
+        "summary": "Export retained history as CSV or JSON",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "json"
+              ],
+              "default": "json"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365,
+              "default": 7
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Export payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ProviderUsageList"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/provider-catalog": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "Provider catalog metadata",
+        "responses": {
+          "200": {
+            "description": "Provider catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderCatalogResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/themes": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "Shared theme catalog",
+        "responses": {
+          "200": {
+            "description": "Theme catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemeCatalogResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/openapi.json": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "OpenAPI document for the REST compatibility layer",
+        "responses": {
+          "200": {
+            "description": "OpenAPI document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trpc": {
+      "post": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "tRPC batch endpoint used by the web UI, desktop shell, and CLI",
+        "responses": {
+          "200": {
+            "description": "tRPC transport response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AppPreferences": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "showAll": {
+            "type": "boolean"
+          },
+          "windowWidth": {
+            "type": "number"
+          },
+          "windowHeight": {
+            "type": "number"
+          },
+          "windowLeft": {
+            "type": "number"
+          },
+          "windowTop": {
+            "type": "number"
+          },
+          "stayOpen": {
+            "type": "boolean"
+          },
+          "alwaysOnTop": {
+            "type": "boolean"
+          },
+          "compactMode": {
+            "type": "boolean"
+          },
+          "colorThresholdYellow": {
+            "type": "number"
+          },
+          "colorThresholdRed": {
+            "type": "number"
+          },
+          "invertProgressBar": {
+            "type": "boolean"
+          },
+          "fontFamily": {
+            "type": "string"
+          },
+          "fontSize": {
+            "type": "number"
+          },
+          "fontBold": {
+            "type": "boolean"
+          },
+          "fontItalic": {
+            "type": "boolean"
+          },
+          "autoRefreshInterval": {
+            "type": "number"
+          },
+          "isPrivacyMode": {
+            "type": "boolean"
+          },
+          "enableNotifications": {
+            "type": "boolean"
+          },
+          "notificationThreshold": {
+            "type": "number"
+          },
+          "notifyOnUsageThreshold": {
+            "type": "boolean"
+          },
+          "notifyOnQuotaExceeded": {
+            "type": "boolean"
+          },
+          "notifyOnProviderErrors": {
+            "type": "boolean"
+          },
+          "enableQuietHours": {
+            "type": "boolean"
+          },
+          "quietHoursStart": {
+            "type": "string"
+          },
+          "quietHoursEnd": {
+            "type": "string"
+          },
+          "startWithWindows": {
+            "type": "boolean"
+          },
+          "theme": {
+            "type": "string"
+          },
+          "showUsedPercentage": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "showAll",
+          "windowWidth",
+          "windowHeight",
+          "stayOpen",
+          "alwaysOnTop",
+          "compactMode",
+          "colorThresholdYellow",
+          "colorThresholdRed",
+          "invertProgressBar",
+          "fontFamily",
+          "fontSize",
+          "fontBold",
+          "fontItalic",
+          "autoRefreshInterval",
+          "isPrivacyMode",
+          "enableNotifications",
+          "notificationThreshold",
+          "notifyOnUsageThreshold",
+          "notifyOnQuotaExceeded",
+          "notifyOnProviderErrors",
+          "enableQuietHours",
+          "quietHoursStart",
+          "quietHoursEnd",
+          "startWithWindows",
+          "theme",
+          "showUsedPercentage"
+        ],
+        "additionalProperties": false
+      },
+      "ChartDataResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "chartData": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "providerId": {
+                  "type": "string"
+                },
+                "providerName": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "string"
+                },
+                "requestsPercentage": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "providerId",
+                "providerName",
+                "timestamp",
+                "requestsPercentage"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "resetEvents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "providerId": {
+                  "type": "string"
+                },
+                "providerName": {
+                  "type": "string"
+                },
+                "previousResetTime": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "nextResetTime": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "timestamp": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "providerId",
+                "providerName",
+                "timestamp"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "chartData",
+          "resetEvents"
+        ],
+        "additionalProperties": false
+      },
+      "DiagnosticsResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "monitor": {
+            "type": "object",
+            "properties": {
+              "port": {
+                "type": "number"
+              },
+              "startedAt": {
+                "type": "string"
+              },
+              "processId": {
+                "type": "number"
+              },
+              "debugMode": {
+                "type": "boolean"
+              },
+              "machineName": {
+                "type": "string"
+              },
+              "userName": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "appDataPath": {
+                "type": "string"
+              },
+              "errors": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "port",
+              "startedAt",
+              "processId",
+              "debugMode",
+              "machineName",
+              "userName",
+              "version",
+              "appDataPath",
+              "errors"
+            ],
+            "additionalProperties": false
+          },
+          "appDataPath": {
+            "type": "string"
+          },
+          "providersConfigured": {
+            "type": "number"
+          },
+          "latestSnapshots": {
+            "type": "number"
+          },
+          "resetEvents": {
+            "type": "number"
+          },
+          "sharedThemes": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "monitor",
+          "appDataPath",
+          "providersConfigured",
+          "latestSnapshots",
+          "resetEvents",
+          "sharedThemes"
+        ],
+        "additionalProperties": false
+      },
+      "HealthResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "uptimeMs": {
+            "type": "number"
+          },
+          "startedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "uptimeMs",
+          "startedAt"
+        ],
+        "additionalProperties": false
+      },
+      "MessageResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "ProviderCatalogResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "ProviderConfig": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "providerId": {
+            "type": "string"
+          },
+          "apiKey": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "quota-based",
+              "pay-as-you-go"
+            ]
+          },
+          "planType": {
+            "type": "string",
+            "enum": [
+              "usage",
+              "coding"
+            ]
+          },
+          "limit": {
+            "type": "number"
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "showInTray": {
+            "type": "boolean"
+          },
+          "enableNotifications": {
+            "type": "boolean"
+          },
+          "enabledSubTrays": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "authSource": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "providerId",
+          "apiKey",
+          "type",
+          "planType",
+          "showInTray",
+          "enableNotifications",
+          "enabledSubTrays",
+          "authSource",
+          "models"
+        ],
+        "additionalProperties": false
+      },
+      "ProviderConfigList": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "providerId": {
+              "type": "string"
+            },
+            "apiKey": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "quota-based",
+                "pay-as-you-go"
+              ]
+            },
+            "planType": {
+              "type": "string",
+              "enum": [
+                "usage",
+                "coding"
+              ]
+            },
+            "limit": {
+              "type": "number"
+            },
+            "baseUrl": {
+              "type": "string"
+            },
+            "showInTray": {
+              "type": "boolean"
+            },
+            "enableNotifications": {
+              "type": "boolean"
+            },
+            "enabledSubTrays": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "authSource": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "models": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "providerId",
+            "apiKey",
+            "type",
+            "planType",
+            "showInTray",
+            "enableNotifications",
+            "enabledSubTrays",
+            "authSource",
+            "models"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "ProviderUsage": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "providerId": {
+            "type": "string"
+          },
+          "providerName": {
+            "type": "string"
+          },
+          "requestsUsed": {
+            "type": "number"
+          },
+          "requestsAvailable": {
+            "type": "number"
+          },
+          "requestsPercentage": {
+            "type": "number"
+          },
+          "planType": {
+            "type": "string",
+            "enum": [
+              "usage",
+              "coding"
+            ]
+          },
+          "usageUnit": {
+            "type": "string"
+          },
+          "isQuotaBased": {
+            "type": "boolean"
+          },
+          "displayAsFraction": {
+            "type": "boolean"
+          },
+          "isAvailable": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          },
+          "authSource": {
+            "type": "string"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "modelName": {
+                  "type": "string"
+                },
+                "groupName": {
+                  "type": "string"
+                },
+                "used": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "nextResetTime": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "detailType": {
+                  "type": "string",
+                  "enum": [
+                    "quota-window",
+                    "credit",
+                    "model",
+                    "other",
+                    "unknown"
+                  ]
+                },
+                "windowKind": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "primary",
+                    "secondary",
+                    "spark"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "used",
+                "detailType",
+                "windowKind"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "accountName": {
+            "type": "string"
+          },
+          "configKey": {
+            "type": "string"
+          },
+          "nextResetTime": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fetchedAt": {
+            "type": "string"
+          },
+          "responseLatencyMs": {
+            "type": "number"
+          },
+          "rawJson": {
+            "type": "string"
+          },
+          "httpStatus": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "providerId",
+          "providerName",
+          "requestsUsed",
+          "requestsAvailable",
+          "requestsPercentage",
+          "planType",
+          "usageUnit",
+          "isQuotaBased",
+          "displayAsFraction",
+          "isAvailable",
+          "description",
+          "authSource",
+          "details",
+          "accountName",
+          "configKey",
+          "fetchedAt",
+          "responseLatencyMs",
+          "httpStatus"
+        ],
+        "additionalProperties": false
+      },
+      "ProviderUsageList": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "providerId": {
+              "type": "string"
+            },
+            "providerName": {
+              "type": "string"
+            },
+            "requestsUsed": {
+              "type": "number"
+            },
+            "requestsAvailable": {
+              "type": "number"
+            },
+            "requestsPercentage": {
+              "type": "number"
+            },
+            "planType": {
+              "type": "string",
+              "enum": [
+                "usage",
+                "coding"
+              ]
+            },
+            "usageUnit": {
+              "type": "string"
+            },
+            "isQuotaBased": {
+              "type": "boolean"
+            },
+            "displayAsFraction": {
+              "type": "boolean"
+            },
+            "isAvailable": {
+              "type": "boolean"
+            },
+            "description": {
+              "type": "string"
+            },
+            "authSource": {
+              "type": "string"
+            },
+            "details": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "modelName": {
+                    "type": "string"
+                  },
+                  "groupName": {
+                    "type": "string"
+                  },
+                  "used": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "nextResetTime": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "detailType": {
+                    "type": "string",
+                    "enum": [
+                      "quota-window",
+                      "credit",
+                      "model",
+                      "other",
+                      "unknown"
+                    ]
+                  },
+                  "windowKind": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "primary",
+                      "secondary",
+                      "spark"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "used",
+                  "detailType",
+                  "windowKind"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "accountName": {
+              "type": "string"
+            },
+            "configKey": {
+              "type": "string"
+            },
+            "nextResetTime": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "fetchedAt": {
+              "type": "string"
+            },
+            "responseLatencyMs": {
+              "type": "number"
+            },
+            "rawJson": {
+              "type": "string"
+            },
+            "httpStatus": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "providerId",
+            "providerName",
+            "requestsUsed",
+            "requestsAvailable",
+            "requestsPercentage",
+            "planType",
+            "usageUnit",
+            "isQuotaBased",
+            "displayAsFraction",
+            "isAvailable",
+            "description",
+            "authSource",
+            "details",
+            "accountName",
+            "configKey",
+            "fetchedAt",
+            "responseLatencyMs",
+            "httpStatus"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "ResetEvent": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "providerId": {
+            "type": "string"
+          },
+          "providerName": {
+            "type": "string"
+          },
+          "previousResetTime": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nextResetTime": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "providerId",
+          "providerName",
+          "timestamp"
+        ],
+        "additionalProperties": false
+      },
+      "ResetEventList": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "providerId": {
+              "type": "string"
+            },
+            "providerName": {
+              "type": "string"
+            },
+            "previousResetTime": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "nextResetTime": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "timestamp": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "providerId",
+            "providerName",
+            "timestamp"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "ScanKeysResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number"
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "providerId": {
+                  "type": "string"
+                },
+                "apiKey": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "quota-based",
+                    "pay-as-you-go"
+                  ]
+                },
+                "planType": {
+                  "type": "string",
+                  "enum": [
+                    "usage",
+                    "coding"
+                  ]
+                },
+                "limit": {
+                  "type": "number"
+                },
+                "baseUrl": {
+                  "type": "string"
+                },
+                "showInTray": {
+                  "type": "boolean"
+                },
+                "enableNotifications": {
+                  "type": "boolean"
+                },
+                "enabledSubTrays": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "authSource": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "models": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "limit": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "providerId",
+                "apiKey",
+                "type",
+                "planType",
+                "showInTray",
+                "enableNotifications",
+                "enabledSubTrays",
+                "authSource",
+                "models"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "message",
+          "count",
+          "providers"
+        ],
+        "additionalProperties": false
+      },
+      "ThemeCatalogResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      }
+    }
+  }
+}
