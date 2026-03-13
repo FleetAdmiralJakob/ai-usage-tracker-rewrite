@@ -14,8 +14,11 @@ import {
   mergePreferences,
   normalizeProviderConfig,
   notificationKey,
+  refreshProviderUsage,
   sendNotification,
   toCsv,
+  usageIdentityKey,
+  type ProviderRuntime,
 } from "@act/providers";
 import { createDatabase } from "./client";
 import {
@@ -38,13 +41,15 @@ function serializeJson(value: unknown): string {
 
 export class TrackerStore {
   readonly paths: AppPaths;
+  readonly #runtime: ProviderRuntime;
 
   #initialized = false;
   #sqlite: Awaited<ReturnType<typeof createDatabase>>["sqlite"] | undefined;
   #db: Awaited<ReturnType<typeof createDatabase>>["db"] | undefined;
 
-  constructor(paths = getAppPaths()) {
+  constructor(paths = getAppPaths(), runtime: ProviderRuntime = {}) {
     this.paths = paths;
+    this.#runtime = runtime;
   }
 
   async ensureInitialized(): Promise<void> {
@@ -300,17 +305,29 @@ export class TrackerStore {
 
   async getLatestUsage(): Promise<ProviderUsage[]> {
     await this.ensureInitialized();
-    const rows = this.#database
-      .select({ payload: usageSnapshotsTable.payload })
-      .from(usageSnapshotsTable)
-      .orderBy(asc(usageSnapshotsTable.fetchedAt), asc(usageSnapshotsTable.id))
-      .all();
+    const rows = this.#native
+      .prepare(
+        `
+        SELECT latest.payload AS payload
+        FROM usage_snapshots AS latest
+        WHERE latest.fetched_at = (
+          SELECT MAX(candidate.fetched_at)
+          FROM usage_snapshots AS candidate
+          WHERE candidate.provider_id = latest.provider_id
+        )
+        ORDER BY latest.fetched_at DESC, latest.id DESC
+      `,
+      )
+      .all() as Array<{ payload: string }>;
     const latest = new Map<string, ProviderUsage>();
     for (const row of rows) {
       const usage = parseJson<ProviderUsage>(row.payload);
-      latest.set(usage.providerId, usage);
+      const key = usageIdentityKey(usage);
+      if (!latest.has(key)) {
+        latest.set(key, usage);
+      }
     }
-    return Array.from(latest.values()).sort((left, right) => left.providerName.localeCompare(right.providerName));
+    return Array.from(latest.values()).sort((left, right) => `${left.providerName} ${left.accountName}`.localeCompare(`${right.providerName} ${right.accountName}`));
   }
 
   async getHistory(providerId?: string, limit = 100): Promise<ProviderUsage[]> {
@@ -448,10 +465,10 @@ export class TrackerStore {
   async refreshAll(): Promise<ProviderUsage[]> {
     await this.ensureInitialized();
     const [providers, preferences, latestBefore] = await Promise.all([this.listProviderConfigs(), this.getPreferences(), this.getLatestUsage()]);
-    const latestMap = new Map(latestBefore.map((usage) => [usage.providerId, usage] as const));
+    const latestMap = new Map(latestBefore.map((usage) => [usageIdentityKey(usage), usage] as const));
     const fetchedAt = new Date();
-    const nextSnapshots = providers.map((provider) => buildUsageSnapshot(provider, fetchedAt));
-    const nextResetEvents = nextSnapshots.flatMap((snapshot) => detectResetEvents(latestMap.get(snapshot.providerId), snapshot));
+    const nextSnapshots = (await Promise.all(providers.map((provider) => refreshProviderUsage(provider, this.#runtime)))).flat();
+    const nextResetEvents = nextSnapshots.flatMap((snapshot) => detectResetEvents(latestMap.get(usageIdentityKey(snapshot)), snapshot));
 
     for (const snapshot of nextSnapshots) {
       if (!preferences.enableNotifications || isWithinQuietHours(preferences, fetchedAt)) {
