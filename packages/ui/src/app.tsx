@@ -182,6 +182,38 @@ function collapseDuplicateOpenAiUsage(usage: ProviderUsage[]): ProviderUsage[] {
   );
 }
 
+function isBaseOpenAiChartPoint(
+  point: ChartDataResponse["chartData"][number],
+): boolean {
+  return point.providerId === "openai" || point.providerId === "codex";
+}
+
+function collapseDuplicateOpenAiChartData(
+  chartData: ChartDataResponse["chartData"],
+): ChartDataResponse["chartData"] {
+  const byTimestamp = new Map<string, ChartDataResponse["chartData"]>();
+  for (const point of chartData) {
+    const current = byTimestamp.get(point.timestamp) ?? [];
+    current.push(point);
+    byTimestamp.set(point.timestamp, current);
+  }
+
+  return Array.from(byTimestamp.values()).flatMap((pointsAtTimestamp) => {
+    const openAi = pointsAtTimestamp.find((p) => p.providerId === "openai");
+    const codex = pointsAtTimestamp.find((p) => p.providerId === "codex");
+    if (
+      !openAi ||
+      !codex ||
+      openAi.requestsPercentage !== codex.requestsPercentage
+    ) {
+      return pointsAtTimestamp;
+    }
+    return pointsAtTimestamp.filter(
+      (p) => !isBaseOpenAiChartPoint(p) || p.providerId === "codex",
+    );
+  });
+}
+
 function remainingPercent(item: ProviderUsage): number {
   return item.isQuotaBased ? item.requestsPercentage : 100 - usagePercent(item);
 }
@@ -548,19 +580,24 @@ function ChartsPage({
   chartData: ChartDataResponse["chartData"];
   resetEvents: ResetEvent[];
 }) {
+  const normalizedChartData = useMemo(
+    () => collapseDuplicateOpenAiChartData(chartData),
+    [chartData],
+  );
+
   const grouped = useMemo(() => {
     const byTime = new Map<string, Record<string, number | string>>();
-    for (const pt of chartData) {
+    for (const pt of normalizedChartData) {
       const cur = byTime.get(pt.timestamp) ?? { timestamp: pt.timestamp };
       cur[pt.providerName] = pt.requestsPercentage;
       byTime.set(pt.timestamp, cur);
     }
     return Array.from(byTime.values());
-  }, [chartData]);
+  }, [normalizedChartData]);
 
   const providers = useMemo(
-    () => Array.from(new Set(chartData.map((p) => p.providerName))),
-    [chartData],
+    () => Array.from(new Set(normalizedChartData.map((p) => p.providerName))),
+    [normalizedChartData],
   );
   const palette = [
     "#f472b6",
