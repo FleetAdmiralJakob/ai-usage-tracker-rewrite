@@ -72,6 +72,54 @@ function usagePercent(item: ProviderUsage): number {
   return item.isQuotaBased ? 100 - item.requestsPercentage : item.requestsPercentage;
 }
 
+function normalizeAccountName(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+function isBaseOpenAiProvider(item: ProviderUsage): boolean {
+  return item.providerId === "openai" || item.providerId === "codex";
+}
+
+function canMergeOpenAiUsage(left: ProviderUsage, right: ProviderUsage): boolean {
+  if (!left.isAvailable || !right.isAvailable || !isBaseOpenAiProvider(left) || !isBaseOpenAiProvider(right)) {
+    return false;
+  }
+
+  const leftAccount = normalizeAccountName(left.accountName);
+  const rightAccount = normalizeAccountName(right.accountName);
+  if (leftAccount && rightAccount) {
+    return leftAccount === rightAccount;
+  }
+
+  return (
+    left.requestsPercentage === right.requestsPercentage &&
+    left.requestsUsed === right.requestsUsed &&
+    left.nextResetTime === right.nextResetTime &&
+    left.description === right.description
+  );
+}
+
+function pickPreferredOpenAiUsage(left: ProviderUsage, right: ProviderUsage): ProviderUsage {
+  if (left.providerId === "codex" && right.providerId !== "codex") {
+    return left;
+  }
+  if (right.providerId === "codex" && left.providerId !== "codex") {
+    return right;
+  }
+  return left.details.length >= right.details.length ? left : right;
+}
+
+function collapseDuplicateOpenAiUsage(usage: ProviderUsage[]): ProviderUsage[] {
+  const openAiUsage = usage.find((item) => item.providerId === "openai");
+  const codexUsage = usage.find((item) => item.providerId === "codex");
+  if (!openAiUsage || !codexUsage || !canMergeOpenAiUsage(openAiUsage, codexUsage)) {
+    return usage;
+  }
+
+  const preferred = pickPreferredOpenAiUsage(openAiUsage, codexUsage);
+  return usage.filter((item) => !isBaseOpenAiProvider(item) || item.providerId === preferred.providerId);
+}
+
 function remainingPercent(item: ProviderUsage): number {
   return item.isQuotaBased ? item.requestsPercentage : 100 - usagePercent(item);
 }
@@ -138,7 +186,7 @@ function DashboardPage({
   onPreference: (patch: Partial<AppPreferences>) => Promise<void>;
   onInfo: () => void;
 }) {
-  const visible = preferences.showAll ? usage : usage.filter((item) => item.isAvailable);
+  const visible = collapseDuplicateOpenAiUsage(preferences.showAll ? usage : usage.filter((item) => item.isAvailable));
   const average = visible.length > 0 ? visible.reduce((sum, item) => sum + usagePercent(item), 0) / visible.length : 0;
 
   return (
