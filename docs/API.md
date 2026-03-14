@@ -12,6 +12,8 @@ The router is defined in [packages/api-contract/src/index.ts](/F:/programming-pr
 
 ## REST Surface
 
+In local development, the monitor listens on `http://127.0.0.1:5079`.
+
 The monitor also exposes REST endpoints under `/api` for:
 
 - health checks
@@ -37,4 +39,11 @@ Regenerate the static file with:
 
 ```bash
 pnpm openapi
+```
+
+For day-to-day local development, start the monitor and web app with:
+
+```bash
+pnpm --filter @act/monitor dev
+pnpm --filter @act/web dev
 ```

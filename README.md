@@ -37,6 +37,7 @@ This repo is a local-first monorepo with one shared domain model, one local moni
 
 ## Commands
 
+- `pnpm dev`: run all workspace `dev` tasks through Turborepo
 - `pnpm build`: build the workspace
 - `pnpm lint`: run ESLint across packages that expose lint scripts
 - `pnpm typecheck`: run TypeScript checks
@@ -44,6 +45,39 @@ This repo is a local-first monorepo with one shared domain model, one local moni
 - `pnpm e2e`: run Playwright against monitor + web
 - `pnpm openapi`: regenerate [docs/openapi.json](/F:/programming-projects/ai-usage-tracker-rewrite/docs/openapi.json)
 - `pnpm check`: lint + typecheck + unit tests + e2e
+
+## Development
+
+Install dependencies first:
+
+```bash
+pnpm install
+```
+
+Run the full workspace in dev mode from the repo root:
+
+```bash
+pnpm dev
+```
+
+For the most common local workflow, run the monitor and web app in separate terminals:
+
+```bash
+pnpm --filter @act/monitor dev
+pnpm --filter @act/web dev
+```
+
+Default local endpoints:
+
+- web UI: `http://127.0.0.1:5173`
+- monitor API: `http://127.0.0.1:5079`
+
+Electron currently expects a built main process entry in `dist/main.cjs`, so build it once before starting its dev script:
+
+```bash
+pnpm --filter @act/desktop-electron build
+pnpm --filter @act/desktop-electron dev
+```
 
 ## Contract
 

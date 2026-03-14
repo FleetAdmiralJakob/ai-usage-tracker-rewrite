@@ -8,6 +8,8 @@ The rewrite is `local-first`.
 - SQLite is the source of truth.
 - The web UI, desktop shell, and CLI all speak to the same local monitor.
 
+In local development, the typical setup is the monitor on `http://127.0.0.1:5079` and the Vite web app on `http://127.0.0.1:5173`.
+
 ## Application Layers
 
 ### Core
