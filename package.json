@@ -6,7 +6,7 @@
   "scripts": {
     "build": "turbo run build",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm e2e",
-    "dev": "turbo run dev --parallel",
+    "dev": "turbo run dev --parallel --filter=@act/monitor --filter=@act/web",
     "e2e": "pnpm build && playwright test",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",

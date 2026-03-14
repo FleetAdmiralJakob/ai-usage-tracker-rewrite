@@ -37,7 +37,7 @@ This repo is a local-first monorepo with one shared domain model, one local moni
 
 ## Commands
 
-- `pnpm dev`: run all workspace `dev` tasks through Turborepo
+- `pnpm dev`: run the default local app stack (`@act/monitor` + `@act/web`)
 - `pnpm build`: build the workspace
 - `pnpm lint`: run ESLint across packages that expose lint scripts
 - `pnpm typecheck`: run TypeScript checks
@@ -54,13 +54,13 @@ Install dependencies first:
 pnpm install
 ```
 
-Run the full workspace in dev mode from the repo root:
+Run the default local development stack from the repo root:
 
 ```bash
 pnpm dev
 ```
 
-For the most common local workflow, run the monitor and web app in separate terminals:
+`pnpm dev` starts the same two long-running services as the most common local workflow. If you prefer separate terminals, run:
 
 ```bash
 pnpm --filter @act/monitor dev
