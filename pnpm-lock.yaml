@@ -242,13 +242,13 @@ importers:
       '@act/core':
         specifier: workspace:*
         version: link:../core
-      '@fontsource/fraunces':
+      '@fontsource/jetbrains-mono':
+        specifier: ^5.2.5
+        version: 5.2.8
+      '@fontsource/plus-jakarta-sans':
         specifier: ^5.2.6
-        version: 5.2.9
-      '@fontsource/ibm-plex-mono':
-        specifier: ^5.2.6
-        version: 5.2.7
-      '@fontsource/ibm-plex-sans':
+        version: 5.2.8
+      '@fontsource/sora':
         specifier: ^5.2.6
         version: 5.2.8
       lucide-react:
@@ -910,14 +910,14 @@ packages:
   '@fastify/static@8.3.0':
     resolution: {integrity: sha512-yKxviR5PH1OKNnisIzZKmgZSus0r2OZb8qCSbqmw34aolT4g3UlzYfeBRym+HJ1J471CR8e2ldNub4PubD1coA==}
 
-  '@fontsource/fraunces@5.2.9':
-    resolution: {integrity: sha512-XDzuddBtoC7BZgZdBn6b7hsFZY2+V1hgN7yca5fBTKuHjb/lOd45a0Ji8dTUgFhPoL7RdGupo+bC2BFSt6UH8Q==}
+  '@fontsource/jetbrains-mono@5.2.8':
+    resolution: {integrity: sha512-6w8/SG4kqvIMu7xd7wt6x3idn1Qux3p9N62s6G3rfldOUYHpWcc2FKrqf+Vo44jRvqWj2oAtTHrZXEP23oSKwQ==}
 
-  '@fontsource/ibm-plex-mono@5.2.7':
-    resolution: {integrity: sha512-MKAb8qV+CaiMQn2B0dIi1OV3565NYzp3WN5b4oT6LTkk+F0jR6j0ZN+5BKJiIhffDC3rtBULsYZE65+0018z9w==}
+  '@fontsource/plus-jakarta-sans@5.2.8':
+    resolution: {integrity: sha512-P5qE49fqdeD+7DXH1KBxmMPlB17LTz1zvBhFH0tFzfnYTKVJVyb0pR6plh0ZGXxcB+Oayb54FZZw3V42/DawTw==}
 
-  '@fontsource/ibm-plex-sans@5.2.8':
-    resolution: {integrity: sha512-eztSXjDhPhcpxNIiGTgMebdLP9qS4rWkysuE1V7c+DjOR0qiezaiDaTwQE7bTnG5HxAY/8M43XKDvs3cYq6ZYQ==}
+  '@fontsource/sora@5.2.8':
+    resolution: {integrity: sha512-1G6iTXUx8rcCKzi3mjaTQ1DE8PQz0OmW3Qnku+64S+bqRr1o/gGeiw8fxIQhhBU9ZP8ZofIqai7o00DNOPnlDw==}
 
   '@humanfs/core@0.19.1':
     resolution: {integrity: sha512-5DyQ4+1JEUzejeK1JGICcideyfUbGixgS9jNgex5nqkW+cY7WZhxBigmieN5Qnw9ZosSNVC9KQKyb+GUaGyKUA==}
@@ -4074,11 +4074,11 @@ snapshots:
       fastq: 1.20.1
       glob: 11.1.0
 
-  '@fontsource/fraunces@5.2.9': {}
+  '@fontsource/jetbrains-mono@5.2.8': {}
 
-  '@fontsource/ibm-plex-mono@5.2.7': {}
+  '@fontsource/plus-jakarta-sans@5.2.8': {}
 
-  '@fontsource/ibm-plex-sans@5.2.8': {}
+  '@fontsource/sora@5.2.8': {}
 
   '@humanfs/core@0.19.1': {}
 
