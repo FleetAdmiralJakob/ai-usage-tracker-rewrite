@@ -13,7 +13,7 @@
     "@act/providers": "workspace:*",
     "better-sqlite3": "^11.8.1",
     "date-fns": "^4.1.0",
-    "drizzle-orm": "^0.44.0"
+    "drizzle-orm": "^0.45.2"
   },
   "devDependencies": {
     "@act/testing": "workspace:*",
